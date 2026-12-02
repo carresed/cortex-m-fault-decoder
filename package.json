@@ -1,0 +1,11 @@
+{
+  "name": "cortex-m-fault-decoder",
+  "version": "0.1.0",
+  "description": "Decode Cortex-M HardFaults from CFSR/HFSR/MMFAR/BFAR and the stacked frame.",
+  "type": "module",
+  "bin": { "fault-decoder": "cli/fault-decoder.mjs" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "license": "MIT",
+  "author": "Davide Carrese (https://carrese.eu)",
+  "engines": { "node": ">=18" }
+}

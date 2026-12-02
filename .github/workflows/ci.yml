@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - name: Build fault_dump.c for Cortex-M3, M4F, M7 and M33
+        run: |
+          for cpu in "cortex-m3" "cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard" "cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard" "cortex-m33"; do
+            arm-none-eabi-gcc -mthumb -mcpu=$cpu -Os -Wall -Wextra -Werror -c firmware/fault_dump.c -o /tmp/fault_dump.o
+            echo "ok: $cpu"
+          done

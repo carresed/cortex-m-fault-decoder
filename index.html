@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortex-M Fault Decoder</title>
+<meta name="description" content="Paste CFSR, HFSR, MMFAR, BFAR and the stacked frame of a Cortex-M HardFault and get the cause in plain words. Runs in your browser, nothing is uploaded.">
+<meta name="theme-color" content="#0a0c0b">
+<link rel="canonical" href="https://carresed.github.io/cortex-m-fault-decoder/">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://github.com/carresed/cortex-m-fault-decoder"><span class="g">[dc]</span> ~/cortex-m-fault-decoder</a>
+    <nav><a href="https://github.com/carresed/cortex-m-fault-decoder">source</a><a href="https://blog.carrese.eu">blog</a><a href="https://carrese.eu">carrese.eu</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Why did my Cortex-M <span class="p">HardFault</span>?</h1>
+  <p class="lead">Paste the fault registers and the stacked frame. You get the fault bits, the address, where it happened and the usual causes, in plain words. It runs in your browser: nothing is uploaded.</p>
+
+  <div class="cols">
+    <section class="panel in" aria-label="Input">
+      <div class="bar"><span>input</span><span class="dim">GDB · OpenOCD · fault_dump.c · NAME=value</span></div>
+      <label class="sr" for="src">Fault registers and stacked frame</label>
+      <textarea id="src" spellcheck="false" autocomplete="off" placeholder="CFSR=0x00008200
+HFSR=0x40000000
+BFAR=0x00000010
+EXC_RETURN=0xFFFFFFF9
+0x2001ffd8: 0x00000000 0x00000001 0x20000400 0x00000000
+0x2001ffe8: 0x00000000 0x080012a5 0x08001234 0x21000000"></textarea>
+      <div class="examples">
+        <span class="dim">examples:</span>
+        <button type="button" data-ex="null">NULL pointer</button>
+        <button type="button" data-ex="imprecise">imprecise write</button>
+        <button type="button" data-ex="nocp">FPU off</button>
+        <button type="button" data-ex="thumb">bootloader jump</button>
+        <button type="button" data-ex="stkof">stack overflow</button>
+        <button type="button" data-ex="semihost">semihosting</button>
+        <button type="button" data-ex="default">no flags</button>
+      </div>
+      <details class="how">
+        <summary>How do I get these values?</summary>
+        <p><b>GDB</b>: <code>source gdb/fault.gdb</code>, <code>break HardFault_Handler</code>, run until it stops, then <code>fault</code>.</p>
+        <p><b>Firmware</b>: add <code>firmware/fault_dump.c</code> to your build. On a fault it prints everything over your UART, ready to paste.</p>
+        <p><b>By hand</b>: CFSR <code>0xE000ED28</code>, HFSR <code>0xE000ED2C</code>, MMFAR <code>0xE000ED34</code>, BFAR <code>0xE000ED38</code>, LR on handler entry, and 8 words at MSP or PSP (LR bit 2).</p>
+      </details>
+    </section>
+
+    <section class="panel out" aria-label="Result" aria-live="polite">
+      <div class="bar"><span>decode</span><button type="button" id="share" class="link">copy link</button></div>
+      <div id="out"><p class="dim">Paste something or pick an example.</p></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <span>MIT · made by <a href="https://carrese.eu">Davide Carrese</a>, embedded firmware engineer · notes on bugs like these at <a href="https://blog.carrese.eu">blog.carrese.eu</a></span>
+</footer>
+</body>
+</html>
