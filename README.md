@@ -9,6 +9,9 @@ was running, and the usual reasons behind that exact combination.
 **Use it in the browser: https://carresed.github.io/cortex-m-fault-decoder/** — runs locally,
 nothing is uploaded.
 
+How it works, how it was tested on a real STM32F401 and how to fork it and add your own rules:
+[the write-up on Embedded Notes](https://blog.carrese.eu/articles/2026-12-03-cortex-m-fault-decoder-hardfault-tool/).
+
 Covers ARMv7-M (Cortex-M3, M4, M7) and ARMv8-M Mainline (Cortex-M33, M35P, M55, M85), including
 `STKOF`, SecureFault (`SFSR`) and the ARMv8-M additional state context. Cortex-M0/M0+/M23 have no
 `CFSR`: only the stacked frame part applies there.
