@@ -13,6 +13,10 @@ Covers ARMv7-M (Cortex-M3, M4, M7) and ARMv8-M Mainline (Cortex-M33, M35P, M55, 
 `STKOF`, SecureFault (`SFSR`) and the ARMv8-M additional state context. Cortex-M0/M0+/M23 have no
 `CFSR`: only the stacked frame part applies there.
 
+Tested on hardware: STM32F401 (Black Pill, Cortex-M4) with an ST-LINK V2, faults triggered on
+purpose (`UNDEFINSTR`, `INVSTATE`, `PRECISERR` with `BFAR`, `DIVBYZERO`), read with `gdb/fault.gdb`
+and decoded correctly.
+
 ```text
 $ fault-decoder CFSR=0x00008200 HFSR=0x40000000 BFAR=0x40023830 EXC_RETURN=0xFFFFFFFD PC=0x08000F12 LR=0x08000E9B xPSR=0x21000000
 == Data access to an invalid address (PRECISERR)

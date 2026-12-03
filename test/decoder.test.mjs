@@ -118,3 +118,16 @@ test("reserved bits warning and report renders", () => {
   assert.match(d.warnings[0], /reserved bits/);
   assert.match(report(decode("CFSR=0x00008200 BFAR=0x40023800 HFSR=0x40000000")), /Peripheral address/);
 });
+
+test("INVSTATE at the start of flash (real STM32F401 dump): objdump does not start below 0x08000000", () => {
+  const d = decode(`CFSR=0x00020000
+HFSR=0x40000000
+MMFAR=0xE000EDF8
+BFAR=0xE000EDF8
+EXC_RETURN=0xFFFFFFF9
+0x2000ffb0:\t0x00000002\t0x00000000\t0x02800000\t0x08000000
+0x2000ffc0:\t0x080018b6\t0x0800041d\t0x08000000\t0x60000000`);
+  assert.deepEqual(names(d), ["FORCED", "INVSTATE"]);
+  assert.match(d.next.join("\n"), /--start-address=0x08000000 --stop-address=0x08000010/);
+  assert.match(d.next[1], /0x0800041C/); // the caller
+});

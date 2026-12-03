@@ -329,7 +329,9 @@ export function decode(input) {
   if (pc !== undefined) {
     out.next.push(`arm-none-eabi-addr2line -e firmware.elf -f -C -i ${hex(pc)}   # function and line of the faulting instruction${has("IMPRECISERR") ? " (the culprit is a few instructions before)" : ""}`);
     if (lr !== undefined && (lr & 0xFF000000) >>> 0 !== 0xFF000000) out.next.push(`arm-none-eabi-addr2line -e firmware.elf -f -C -i ${hex(lr & ~1)}   # the caller (stacked LR)`);
-    out.next.push(`arm-none-eabi-objdump -d firmware.elf --start-address=${hex((pc - 0x20) >>> 0)} --stop-address=${hex((pc + 0x10) >>> 0)}   # the instructions around it`);
+    // don't start before the base of the memory (0x08000000 flash, 0x00000000, 0x20000000 SRAM)
+    const start = (pc & 0x00FFFFFF) < 0x20 ? (pc & 0xFF000000) >>> 0 : (pc - 0x20) >>> 0;
+    out.next.push(`arm-none-eabi-objdump -d firmware.elf --start-address=${hex(start)} --stop-address=${hex((pc + 0x10) >>> 0)}   # the instructions around it`);
   } else if (out.faults.length) {
     out.next.push("Add the stacked frame (8 words at MSP or PSP, see EXC_RETURN bit 2) to see where it happened: GDB `x/8wx $sp` from inside the handler.");
   }
